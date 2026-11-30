@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v6.5
+// RunsLocal static site builder — v6.6
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -418,6 +418,7 @@ const COMPARE = [
   ["Ollama", "GPT4All", "Pick GPT4All if you want a ChatGPT-style desktop app with no command line and a built-in way to chat with your own documents. Pick Ollama if you want a lightweight engine with one-command model downloads and a local API that chat apps and coding agents connect to. Both are free and open source, run quantized GGUF models on Windows, macOS and Linux with NVIDIA, AMD, Apple Silicon or CPU, so speed on the same GPU is similar."], // v6.3
   ["Continue", "Cline", "Pick Continue if you want tab autocomplete and chat inside VS Code or JetBrains; a small, fast local model is enough for completions. Pick Cline if you want an autonomous coding agent in VS Code that plans multi-step tasks, edits files and runs terminal commands with your approval; agent work needs a capable local model, ideally 24B+, with a long context window. Both connect to Ollama and LM Studio."], // v6.4
   ["Cline", "Aider", "Pick Cline if you work in VS Code and want an autonomous agent that plans multi-step tasks, edits files and runs terminal commands with your approval. Pick Aider if you prefer the terminal: it pair-programs on the files you add to the chat and commits each change to git, so every edit is easy to review or undo. Both connect to Ollama or any OpenAI-compatible local server; multi-file work needs a capable local model, ideally 24B+, with a long context window."], // v6.5
+  ["Open WebUI", "AnythingLLM", "Pick AnythingLLM if you want a desktop app you install like any other program, with document chat and simple agents built in; it can run models with its own engine or connect to Ollama and LM Studio. Pick Open WebUI if you want a ChatGPT-style interface in your browser for Ollama or any OpenAI-compatible server, which you host yourself and can open from other devices on your network. Neither changes which models fit: that is set by your GPU memory and the engine you use."], // v6.6
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
 const tByName = n => TOOLS.find(t => t.name === n);
