@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v6.6 · data Nov 30, 2026
+// v6.7 · data Dec 1, 2026
 (function (root) {
-  const VERSION = "v6.6";
-  const DATA_DATE = "Nov 30, 2026";
+  const VERSION = "v6.7";
+  const DATA_DATE = "Dec 1, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -42,6 +42,7 @@
     ["Qwen3.6 27B", 27, 27, 0.6, "coding", "Dense, strong at code"],
     ["Qwen3.5 9B", 9.7, 9.7, 0.5, "general", "Good 8 GB pick"],
     ["Qwen3.5 122B-A10B", 122, 10, 0.8, "MoE", "Workstation / big Mac class"],
+    ["Mistral Small 4 119B-A6B", 119, 6, 0.5, "MoE · vision", "Mistral AI, Mar 16, 2026; open weights on Hugging Face, Apache 2.0; 119B total, 6B active per token (8B incl. embeddings; 128 experts, 4 active), text + image input, configurable reasoning, 256K context; runs in llama.cpp; was missing; Q4_K_M ~73 GB at 8K, fits a 128 GB Mac or DGX Spark"],
     ["Sarvam-105B", 106, 10.3, 0.3, "MoE · multilingual", "Sarvam AI (India), Mar 2026; open weights on Hugging Face, Apache 2.0; ~106B total, 10.3B active (128 experts, top-8, one shared), MLA attention, text only, 23 languages incl. 22 Indian languages, 128K context; community GGUF quants; was missing"],
     ["Qwen3.8-Flash-Next", 176, 6, 0.6, "MoE", "125B + n-gram table, 6B active"],
     ["Nemotron 3.5 Lightning 30B-A3B", 30, 3, 0.3, "MoE · agentic", "NVIDIA hybrid Mamba, ~3B active, 1M context"],

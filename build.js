@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v6.6
+// RunsLocal static site builder — v6.7
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -419,6 +419,7 @@ const COMPARE = [
   ["Continue", "Cline", "Pick Continue if you want tab autocomplete and chat inside VS Code or JetBrains; a small, fast local model is enough for completions. Pick Cline if you want an autonomous coding agent in VS Code that plans multi-step tasks, edits files and runs terminal commands with your approval; agent work needs a capable local model, ideally 24B+, with a long context window. Both connect to Ollama and LM Studio."], // v6.4
   ["Cline", "Aider", "Pick Cline if you work in VS Code and want an autonomous agent that plans multi-step tasks, edits files and runs terminal commands with your approval. Pick Aider if you prefer the terminal: it pair-programs on the files you add to the chat and commits each change to git, so every edit is easy to review or undo. Both connect to Ollama or any OpenAI-compatible local server; multi-file work needs a capable local model, ideally 24B+, with a long context window."], // v6.5
   ["Open WebUI", "AnythingLLM", "Pick AnythingLLM if you want a desktop app you install like any other program, with document chat and simple agents built in; it can run models with its own engine or connect to Ollama and LM Studio. Pick Open WebUI if you want a ChatGPT-style interface in your browser for Ollama or any OpenAI-compatible server, which you host yourself and can open from other devices on your network. Neither changes which models fit: that is set by your GPU memory and the engine you use."], // v6.6
+  ["Open WebUI", "LM Studio", "Pick LM Studio if you want one free desktop app that downloads models, runs them on your GPU and gives you a chat window, with no other software to set up. Pick Open WebUI if you want a ChatGPT-style interface in your browser that you host yourself and can open from other devices on your network; it does not run models itself, so you pair it with an engine such as Ollama, or with LM Studio's local server. Open WebUI is open source; LM Studio is free to use but closed source. Neither changes which models fit: that is set by your GPU memory and the engine doing the work."], // v6.7
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
 const tByName = n => TOOLS.find(t => t.name === n);
