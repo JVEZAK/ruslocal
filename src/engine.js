@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v6.7 · data Dec 1, 2026
+// v6.8 · data Dec 2, 2026
 (function (root) {
-  const VERSION = "v6.7";
-  const DATA_DATE = "Dec 1, 2026";
+  const VERSION = "v6.8";
+  const DATA_DATE = "Dec 2, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -78,6 +78,7 @@
     ["Mistral Large 4", 1050, 52, 0.7, "MoE · vision", "Mistral AI, weights Oct 29, 2026; 1.05T total, 52B active (per Mistral docs and the A52B checkpoint), 1M context, Mistral open-weight license"],
     ["Kimi K3", 2800, 104, 0.3, "MoE · vision", "Moonshot AI, weights Jul 2026; 2.8T total, 104B active, hybrid KDA/MLA attention, 1M context, Kimi K3 License; needs a multi-GPU server"],
     ["Kimi K3.1 Pro", 2800, 104, 0.3, "MoE · vision", "Moonshot AI, weights Nov 2026; post-trained Kimi K3 (2.8T total, 104B active), 1M context, Kimi K3.1 Pro License; needs a multi-GPU server"],
+    ["Amazon Ergo 1.0", 1100, 55, 0.6, "MoE · coding · agentic", "Amazon, open weights on Hugging Face Dec 1, 2026 (Amazon-FMR/Ergo); 1.1T total, 55B active per token, text-only, 1M context, Amazon Ergo Open-Weights License; built for agentic coding; vLLM and SGLang support from day one; needs a multi-GPU server or 1 TB-class memory"],
     ["Tencent Hy4", 770, 49, 0.8, "MoE · vision", "Tencent, full open weights Nov 4, 2026 (preview Aug 28); 770B total, 49B active, vision and computer use, 1M context; needs a multi-GPU server"],
     ["Ripple-65B Preview", 65, 65, 1.0, "coding · agentic", "Ricursive Intelligence, Nov 4, 2026; dense, Apache 2.0, hybrid sliding-window/global attention, 1M context"],
     ["LongCat-2.5", 1600, 48, 0.8, "MoE · vision", "Meituan, full open weights Nov 9, 2026; ~1.6T total, ~48B active, native multimodal agent model, MIT license; needs a multi-GPU server"],
