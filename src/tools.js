@@ -1,4 +1,4 @@
-// RunsLocal tools directory data — v6.8 · data Dec 2, 2026
+// RunsLocal tools directory data — v6.9 · data Dec 3, 2026
 // Apps for running AI models on your own hardware. Keep facts conservative and verifiable;
 // the CEO agent updates this list. gpu: N=NVIDIA, A=AMD, I=Intel Arc, M=Apple Silicon, C=CPU only.
 // os: W=Windows, M=macOS, L=Linux. via: "backend" means it uses another engine (e.g. Ollama) for the GPU work.
@@ -66,6 +66,9 @@ module.exports = {
       note: "Open-source coding agent that connects to local servers like Ollama." },
     { name: "Codex CLI", cat: "coding", url: "https://developers.openai.com/codex/cli", open: true, os: "WML", via: "backend", level: "Intermediate",
       best: "OpenAI's terminal coding agent, pointed at a local model instead of the cloud",
-      note: "Apache 2.0 coding agent from OpenAI. Run codex --oss (or ollama launch codex) to use a local Ollama model; needs a tool-capable model with 64K+ context." }
+      note: "Apache 2.0 coding agent from OpenAI. Run codex --oss (or ollama launch codex) to use a local Ollama model; needs a tool-capable model with 64K+ context." },
+    { name: "Junie Local", cat: "coding", url: "https://junie.jetbrains.com/local", open: false, os: "WM", gpu: "NM", level: "Beginner",
+      best: "JetBrains' coding agent running fully offline on a model it downloads and sets up for you",
+      note: "Free, closed source, no account or credits (launched August 2026). Ships a tuned 4-bit Qwen3.6 27B (~20 GB download). JetBrains lists an Apple Silicon M5 Mac with 64 GB RAM on macOS, or an NVIDIA RTX GPU with 24 GB+ VRAM on Windows 11. Regular Junie can also connect to Ollama or LM Studio." }
   ]
 };

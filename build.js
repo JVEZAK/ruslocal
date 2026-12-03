@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v6.8
+// RunsLocal static site builder — v6.9
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -421,6 +421,7 @@ const COMPARE = [
   ["Open WebUI", "AnythingLLM", "Pick AnythingLLM if you want a desktop app you install like any other program, with document chat and simple agents built in; it can run models with its own engine or connect to Ollama and LM Studio. Pick Open WebUI if you want a ChatGPT-style interface in your browser for Ollama or any OpenAI-compatible server, which you host yourself and can open from other devices on your network. Neither changes which models fit: that is set by your GPU memory and the engine you use."], // v6.6
   ["Open WebUI", "LM Studio", "Pick LM Studio if you want one free desktop app that downloads models, runs them on your GPU and gives you a chat window, with no other software to set up. Pick Open WebUI if you want a ChatGPT-style interface in your browser that you host yourself and can open from other devices on your network; it does not run models itself, so you pair it with an engine such as Ollama, or with LM Studio's local server. Open WebUI is open source; LM Studio is free to use but closed source. Neither changes which models fit: that is set by your GPU memory and the engine doing the work."], // v6.7
   ["vLLM", "SGLang", "Both are Linux serving engines for NVIDIA and AMD GPUs that expose an OpenAI-compatible API, and both are built to serve many requests at once rather than one person chatting on a desktop. Pick vLLM if you want the most widely used option with the broadest model and hardware support and the largest community. Pick SGLang if your workload reuses long shared prompts (agents, multi-turn chat, batch jobs) or needs fast structured JSON output, where its prefix caching tends to help. For a single PC or Mac, use Ollama, LM Studio or llama.cpp instead."], // v6.8
+  ["OpenCode", "Aider", "Both are free, open-source terminal coding tools for Windows, macOS and Linux that can run on a local model through Ollama or any OpenAI-compatible server. Pick Aider if you want a pair programmer that edits only the files you add to the chat and commits each change to git, so every edit is easy to review or undo. Pick OpenCode if you want a more autonomous agent that explores the project, edits files and runs commands on its own. Either way, multi-file work needs a capable local model, ideally 24B+, with a long context window."], // v6.9
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
 const tByName = n => TOOLS.find(t => t.name === n);
