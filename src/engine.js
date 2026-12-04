@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v6.9 · data Dec 3, 2026
+// v7.0 · data Dec 4, 2026
 (function (root) {
-  const VERSION = "v6.9";
-  const DATA_DATE = "Dec 3, 2026";
+  const VERSION = "v7.0";
+  const DATA_DATE = "Dec 4, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -38,6 +38,7 @@
     ["Gemma 4 12B", 12, 12, 0.5, "general · vision · audio", "Strong mid-size all-rounder"],
     ["Gemma 4 E4B", 8, 4.5, 0.3, "small · vision · audio", "Laptop-class"],
     ["Gemma 4 E2B", 5.1, 2.3, 0.2, "small · vision · audio", "Phone and edge class"],
+    ["Qwen4 35B-A3B", 56, 3, 0.2, "MoE · vision", "Alibaba Qwen, open weights on Hugging Face Dec 4, 2026, Apache 2.0; first open-weight Qwen4 model; ~35B main params + ~20.5B per-layer n-gram (engram) embedding table = ~56B total, ~3B active (8 routed + 1 shared of 256 experts); 40 layers (30 Gated DeltaNet + 10 Qwen Sparse Attention), so a small KV cache; text, image and video input, 1M context; day-0 llama.cpp, Ollama, MLX and vLLM support. Sizes here count the n-gram table; llama.cpp can leave it on disk (Q4_K_M ~22 GB resident per ggml-org), so 24 GB cards and 32 GB Macs run it in practice"],
     ["Qwen3.6 35B-A3B", 35, 3, 0.5, "MoE · coding", "Agentic coder, ~3B active"],
     ["Qwen3.6 27B", 27, 27, 0.6, "coding", "Dense, strong at code"],
     ["Qwen3.5 9B", 9.7, 9.7, 0.5, "general", "Good 8 GB pick"],
