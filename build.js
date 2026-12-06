@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v7.1
+// RunsLocal static site builder — v7.2
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -38,6 +38,8 @@ ${h}
 `;
 const topbar = (rootRel) => `<header class="top"><a class="brand" href="${rootRel}index.html" style="text-decoration:none;color:inherit">Runs<b>Local</b></a><span class="topnav"><a href="${rootRel}index.html">GPU checker</a><a href="${rootRel}tools/index.html">Local AI tools</a><span class="ver">${RL.VERSION} · data ${RL.DATA_DATE}</span></span></header>`;
 const footer = `<footer><span>${BRAND} ${RL.VERSION} · Model list updated ${RL.DATA_DATE}</span><span>Estimates only. Not affiliated with any GPU or model maker.</span></footer>`;
+// v7.2: specialist models (tag "medical") stay on their own pages but are left out of general "best model" picks.
+const general = x => !/medical/.test(x.m[4]);
 const faq = qa => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
 // ---------- GPU pages ----------
@@ -46,7 +48,7 @@ function gpuPage(h) {
   const runs = rows.filter(x => ["gpu", "squeeze"].includes(x.r.tier));
   const full = rows.filter(x => x.r.tier === "gpu");
   const off = rows.filter(x => x.r.tier === "off");
-  const best = full.slice().sort((a, b) => b.m[1] - a.m[1]).slice(0, 3);
+  const best = full.filter(general).sort((a, b) => b.m[1] - a.m[1]).slice(0, 3);
   const fast = full.slice(0, 2);
   const ramNote = h[3] === "d" ? `, assuming ${DEF.ram} GB of DDR5 system RAM` : "";
   let answer = `With ${memLabel(h)}, the ${h[0]} runs ${full.length} of ${RL.MODELS.length} popular open models fully in fast memory at Q4_K_M or better (8K context${ramNote}).`;
@@ -147,7 +149,7 @@ function bestPage([gb, ref]) {
   const rows = RL.rank(h, DEF.ram, DEF.ramBw, DEF.ctx);
   const full = rows.filter(x => x.r.tier === "gpu").sort((a, b) => b.m[1] - a.m[1]);
   const off = rows.filter(x => x.r.tier === "off" && x.m[2] < x.m[1] * 0.5 && x.r.tps >= 10).sort((a, b) => b.m[1] - a.m[1]);
-  const top = full.slice(0, 4);
+  const top = full.filter(general).slice(0, 4);
   const cards = gpus.filter(x => x[3] === "d" && x[1] === gb);
   let answer = `The best local AI models for ${aGb(gb)} GPU are the largest that fit fully in VRAM at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on an ${ref})`).join(", ")}.`;
   if (off.length) answer += ` Mixture-of-experts models like ${off.slice(0, 2).map(x => `${x.m[0]} (~${RL.fmtTps(x.r.tps)} tok/s)`).join(" and ")} also run usably with offload to ${DEF.ram} GB of system RAM.`;
@@ -177,7 +179,7 @@ const uBestFile = gb => `best/${gb}gb-unified-memory.html`;
 function uBestPage([gb, ref]) {
   const h = RL.flat.find(x => x[0] === ref);
   const full = RL.rank(h, DEF.ram, DEF.ramBw, DEF.ctx).filter(x => x.r.tier === "gpu").sort((a, b) => b.m[1] - a.m[1]);
-  const top = full.slice(0, 4);
+  const top = full.filter(general).slice(0, 4);
   const fastBig = full.filter(x => x.m[2] < x.m[1] * 0.5 && x.m[4].includes("MoE")).sort((a, b) => b.m[1] - a.m[1]).slice(0, 2);
   const machines = gpus.filter(x => x[3] === "u" && x[1] === gb);
   const label = `a ${gb} GB Mac or unified-memory PC`;
@@ -307,7 +309,7 @@ ${footer}</div>`;
 const visionFile = "best/vision.html";
 function visionPage() {
   const url = `${SITE}/${clean(visionFile)}`;
-  const isVis = m => /vision/.test(m[4]);
+  const isVis = m => /vision/.test(m[4]) && !/medical/.test(m[4]);
   const tiers = TIERS.map(([gb, ref]) => [gb, ref, "d"]).concat(UTIERS.filter(t => [32, 64, 128].includes(t[0])).map(([gb, ref]) => [gb, ref, "u"]));
   const per = tiers.map(([gb, ref, kind]) => {
     const h = RL.flat.find(x => x[0] === ref);
@@ -424,6 +426,7 @@ const COMPARE = [
   ["Ollama", "Open WebUI", "They do different jobs and are often used together. Ollama is the engine: it downloads models and runs them on your GPU, CPU or Apple Silicon, and serves a local API. Open WebUI is a ChatGPT-style interface in your browser that connects to Ollama (or any OpenAI-compatible server) and adds chat history, document chat and multiple users; it does no GPU work itself. Use Ollama alone if the command line or another app is enough; add Open WebUI on top if you want a full chat interface."],  // v7.0
   ["LM Studio", "AnythingLLM", "Both are beginner-friendly desktop apps for Windows, macOS and Linux that run models offline. Pick LM Studio if you mainly want to browse, download and chat with models: it has the larger model browser, hardware-fit hints and Intel Arc support. Pick AnythingLLM if you mainly want to chat with your own documents or build simple agents: it has those built in and can run models with its own engine or connect to LM Studio or Ollama, so many people use the two together. Neither changes which models fit: that is set by your GPU memory."], // v7.1
   ["OpenCode", "Aider", "Both are free, open-source terminal coding tools for Windows, macOS and Linux that can run on a local model through Ollama or any OpenAI-compatible server. Pick Aider if you want a pair programmer that edits only the files you add to the chat and commits each change to git, so every edit is easy to review or undo. Pick OpenCode if you want a more autonomous agent that explores the project, edits files and runs commands on its own. Either way, multi-file work needs a capable local model, ideally 24B+, with a long context window."], // v6.9
+  ["Ollama", "MLX LM", "Pick Ollama if you want the simplest setup: one command downloads and runs a model, it works the same on Mac, Windows and Linux, and its local API is what most chat apps and coding agents connect to. Pick MLX LM if you only use an Apple Silicon Mac and want to squeeze out the most speed: it is built on Apple's MLX framework for M-series chips, but it is a Python command-line tool that takes a little more setup. Either way, what fits is set by your Mac's unified memory, and speed mostly by its memory bandwidth."], // v7.2
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
 const tByName = n => TOOLS.find(t => t.name === n);
@@ -678,7 +681,7 @@ function homeBody() {
 function tierFaq(gb) {
   const h = RL.flat.find(x => x[0] === TIERS.find(t => t[0] === gb)[1]);
   const rows = RL.rank(h, DEF.ram, DEF.ramBw, DEF.ctx);
-  const top = rows.filter(x => x.r.tier === "gpu").sort((a, b) => b.m[1] - a.m[1]).slice(0, 3);
+  const top = rows.filter(x => x.r.tier === "gpu" && general(x)).sort((a, b) => b.m[1] - a.m[1]).slice(0, 3);
   const off = rows.filter(x => x.r.tier === "off" && x.m[2] < x.m[1] * 0.5 && x.r.tps >= 10).sort((a, b) => b.m[1] - a.m[1]).slice(0, 1);
   let a = `${listJoin(top.map(x => `${x.m[0]} (${x.r.q})`))} fit fully in VRAM with 8K context.`;
   if (off.length) a += ` Mixture-of-experts models like ${off[0].m[0]} also run usably with offload to system RAM.`;
