@@ -1,4 +1,4 @@
-// RunsLocal tools directory data — v7.2 · data Dec 6, 2026
+// RunsLocal tools directory data — v7.3 · data Dec 7, 2026
 // Apps for running AI models on your own hardware. Keep facts conservative and verifiable;
 // the CEO agent updates this list. gpu: N=NVIDIA, A=AMD, I=Intel Arc, M=Apple Silicon, C=CPU only.
 // os: W=Windows, M=macOS, L=Linux. via: "backend" means it uses another engine (e.g. Ollama) for the GPU work.
@@ -19,6 +19,9 @@ module.exports = {
     { name: "LM Studio Bionic", cat: "apps", url: "https://lmstudio.ai/blog/introducing-lm-studio-bionic", open: false, os: "WM", gpu: "NAIMC", level: "Beginner",
       best: "A desktop AI agent for work and code that runs open models locally",
       note: "From the makers of LM Studio (July 2026). Local models run on the LM Studio runtime; code projects with inline diffs, offline voice input. Optional paid cloud models." },
+    { name: "Local Code", cat: "apps", url: "https://getlocalcode.app", open: true, os: "M", gpu: "M", level: "Beginner",
+      best: "A free, open-source AI agent app for Apple Silicon Macs that works on code, documents and slides offline",
+      note: "From Draw Things (October 2026), open source under GPL-3.0, on the Mac App Store. Needs an M1 or later Mac with macOS 26. Runs a curated set of open models (Qwen 3.8 27B from 16 GB of unified memory at 2-bit; DeepSeek V4/V4.1 Flash on 64 GB+ Macs) with its own Apple Silicon engine, inside a sandbox limited to folders you choose. Optional cloud models with your own API keys or paid credits." },
     { name: "Jan", cat: "apps", url: "https://jan.ai", open: true, os: "WML", gpu: "NAIMC", level: "Beginner",
       best: "An open-source, offline ChatGPT-style desktop app",
       note: "Runs models locally and can also connect to cloud APIs. Built on llama.cpp." },
