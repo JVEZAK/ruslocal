@@ -1,4 +1,4 @@
-// RunsLocal tools directory data — v7.3 · data Dec 7, 2026
+// RunsLocal tools directory data — v7.4 · data Dec 8, 2026
 // Apps for running AI models on your own hardware. Keep facts conservative and verifiable;
 // the CEO agent updates this list. gpu: N=NVIDIA, A=AMD, I=Intel Arc, M=Apple Silicon, C=CPU only.
 // os: W=Windows, M=macOS, L=Linux. via: "backend" means it uses another engine (e.g. Ollama) for the GPU work.
@@ -72,6 +72,9 @@ module.exports = {
       note: "Apache 2.0 coding agent from OpenAI. Run codex --oss (or ollama launch codex) to use a local Ollama model; needs a tool-capable model with 64K+ context." },
     { name: "Junie Local", cat: "coding", url: "https://junie.jetbrains.com/local", open: false, os: "WM", gpu: "NM", level: "Beginner",
       best: "JetBrains' coding agent running fully offline on a model it downloads and sets up for you",
-      note: "Free, closed source, no account or credits (launched August 2026). Ships a tuned 4-bit Qwen3.6 27B (~20 GB download). JetBrains lists an Apple Silicon M5 Mac with 64 GB RAM on macOS, or an NVIDIA RTX GPU with 24 GB+ VRAM on Windows 11. Regular Junie can also connect to Ollama or LM Studio." }
+      note: "Free, closed source, no account or credits (launched August 2026). Ships a tuned 4-bit Qwen3.6 27B (~20 GB download). JetBrains lists an Apple Silicon M5 Mac with 64 GB RAM on macOS, or an NVIDIA RTX GPU with 24 GB+ VRAM on Windows 11. Regular Junie can also connect to Ollama or LM Studio." },
+    { name: "LocalCode", cat: "coding", url: "https://github.com/mjwsolo/localcode", open: true, os: "M", gpu: "M", level: "Intermediate",
+      best: "A terminal coding agent for Apple Silicon Macs that sets up its own local model and server",
+      note: "Free, open-source (Apache 2.0) Python CLI, still alpha (launched November 2026). Install with pip install localcode, then run localcode in your project folder; the first run builds its inference server (a llama.cpp fork with compressed KV cache) and downloads a model such as Gemma 4 or Qwen 3.6. Needs an Apple Silicon Mac with 16 GB+ unified memory; Intel Macs are not supported. A different project from Draw Things' Local Code app." },
   ]
 };
