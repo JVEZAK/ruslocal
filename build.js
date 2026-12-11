@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v7.6
+// RunsLocal static site builder — v7.7
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -431,6 +431,7 @@ const COMPARE = [
   ["Jan", "AnythingLLM", "Both are desktop apps for Windows, macOS and Linux that run models offline, so beginners can pick either. Pick Jan if you want a simple ChatGPT-style chat app that can also connect to cloud APIs and supports Intel Arc GPUs. Pick AnythingLLM if you mainly want to chat with your own documents or build simple agents: it has those built in and can use its own engine or connect to Ollama or LM Studio. Neither changes which models fit: that is set by your GPU memory."], // v7.5
   ["Local Code", "LM Studio Bionic", "Both are beginner-friendly desktop AI agent apps that run open models on your own machine and can work on code projects. Pick Local Code if you have an Apple Silicon Mac (M1 or later, macOS 26) and want a free, open-source app with a curated set of models tuned for Macs, from Qwen 3.8 27B on 16 GB of unified memory up to DeepSeek V4.1 Flash on 64 GB+. Pick LM Studio Bionic if you are on Windows, or want to run any model you can load in LM Studio; it is free to use but closed source. Either way, which models fit is set by your GPU memory or your Mac's unified memory."], // v7.3
   ["Ollama", "LocalAI", "Both run models on your own machine behind a local API that apps can call. Pick Ollama if you mainly want to chat with text and vision models: it installs like a normal app on Windows, macOS and Linux, downloads a model with one command, and most chat apps and coding agents connect to it directly. Pick LocalAI if you want a drop-in replacement for the OpenAI API that also covers image generation, speech-to-text and text-to-speech; it usually runs as a server in Docker and takes more setup. Either way, which models fit is set by your GPU memory."], // v7.6
+  ["KoboldCpp", "Ollama", "Both run quantized GGUF models on Windows, macOS and Linux with NVIDIA, AMD, Apple Silicon or CPU, so speed on the same GPU is similar. Pick KoboldCpp for story writing and role-play: built on llama.cpp, it is a single download with no installer, and it opens its own browser interface with creative-writing features. Pick Ollama for everyday chat and as a background engine: one command downloads and runs a model, and most chat apps and coding agents connect to its local API. Either way, which models fit is set by your GPU memory."], // v7.7
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
 const tByName = n => TOOLS.find(t => t.name === n);
