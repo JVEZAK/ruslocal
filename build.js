@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v7.9
+// RunsLocal static site builder — v8.0
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -36,7 +36,7 @@ const fullDoc = (h, body) => `<!doctype html>
 ${h}
 </head><body>${body}</body></html>
 `;
-const topbar = (rootRel) => `<header class="top"><a class="brand" href="${rootRel}index.html" style="text-decoration:none;color:inherit">Runs<b>Local</b></a><span class="topnav"><a href="${rootRel}index.html">GPU checker</a><a href="${rootRel}tools/index.html">Local AI tools</a><span class="ver">${RL.VERSION} · data ${RL.DATA_DATE}</span></span></header>`;
+const topbar = (rootRel) => `<header class="top"><a class="brand" href="${rootRel}index.html" style="text-decoration:none;color:inherit">Runs<b>Local</b></a><span class="topnav"><a href="${rootRel}index.html">GPU checker</a><a href="${rootRel}tools/index.html">Local AI tools</a><a href="${rootRel}about.html">How it works</a><span class="ver">${RL.VERSION} · data ${RL.DATA_DATE}</span></span></header>`;
 const footer = `<footer><span>${BRAND} ${RL.VERSION} · Model list updated ${RL.DATA_DATE}</span><span>Estimates only. Not affiliated with any GPU or model maker.</span></footer>`;
 // v7.2: specialist models (tag "medical") stay on their own pages but are left out of general "best model" picks.
 const general = x => !/medical/.test(x.m[4]);
@@ -678,7 +678,38 @@ function browseLinks() {
   return `<section class="browse"><h2><a href="gpu/index.html" style="color:inherit">What can my GPU run?</a></h2>${byGroup}</section>
 <section class="browse"><h2><a href="best/index.html" style="color:inherit">Best models by VRAM</a></h2><div class="links">${TIERS.map(([gb]) => `<a href="${bestFile(gb)}">${gb} GB GPU</a>`).join("")}${UTIERS.map(([gb]) => `<a href="${uBestFile(gb)}">${gb} GB Mac / unified</a>`).join("")}<a href="${cpuFile}">No GPU (CPU only)</a></div></section>
 <section class="browse"><h2><a href="model/index.html" style="color:inherit">What do I need to run a model?</a></h2><div class="links"><a href="${newFile}"><b>Newest models</b></a>${RL.MODELS.map(m => `<a href="${modelFile(m)}">${esc(m[0])}</a>`).join("")}</div></section>
-<section class="browse"><h2><a href="tools/index.html" style="color:inherit">Local AI tools</a></h2><div class="links">${TOOLS.map(t => `<a href="${toolFile(t)}">${esc(t.name)}</a>`).join("")}</div></section>`;
+<section class="browse"><h2><a href="tools/index.html" style="color:inherit">Local AI tools</a></h2><div class="links">${TOOLS.map(t => `<a href="${toolFile(t)}">${esc(t.name)}</a>`).join("")}</div></section>
+<p class="links"><a href="about.html">How RunsLocal estimates memory and speed</a></p>`;
+}
+
+// ---------- About / methodology (v8.0) ----------
+// Answers "how does RunsLocal calculate this?" with the exact formulas and a worked example from the live engine.
+const aboutFile = "about.html";
+function aboutPage() {
+  const url = `${SITE}/about`;
+  const m = RL.MODELS.find(x => x[0] === "Qwen3.8 27B") || RL.MODELS[0];
+  const h = gpus.find(x => x[0] === "RTX 4090");
+  const q4 = m[1] * 4.85 / 8 + m[3] + RL.OVERHEAD;
+  const r = { tps: h[2] * 0.6 / (m[2] * 4.85 / 8) }; // speed at Q4_K_M, to match the memory figure in the example
+  const answer = `${BRAND} estimates whether an open-weight AI model runs on your GPU or Mac with two formulas: memory needed = parameters x bits per weight / 8 + KV cache + ${RL.OVERHEAD} GB overhead, and speed in tokens per second = 0.6 x memory bandwidth / size of the weights read per token. For example, ${m[0]} at Q4_K_M with 8K context needs about ${q4.toFixed(1)} GB, so an ${h[0]} (${h[1]} GB, ${h[2]} GB/s) runs it fully on the GPU at about ${RL.fmtTps(r.tps)} tokens per second.`;
+  const body = `<div class="wrap">${topbar("")}
+<p class="crumb"><a href="index.html">Home</a> / How it works</p>
+<h1>How RunsLocal estimates memory and speed</h1>
+<p class="answer">${esc(answer)}</p>
+<a class="cta" href="index.html">Check which models your computer can run</a>
+<h2 class="sec">Memory needed</h2>
+<p>Weights take parameters x bits per weight / 8 GB. We use ${RL.QUANTS.map(([q, b]) => `${q} ${b}`).join(", ")} bits per weight. The KV cache (the model's memory of the conversation) is added per model at 8K context and grows linearly with context length. ${RL.OVERHEAD} GB covers the runtime's own buffers.</p>
+<h2 class="sec">How much of your memory a model can use</h2>
+<p>Discrete graphics cards: VRAM minus 0.6 GB for the desktop and driver. Macs and other unified-memory machines (Ryzen AI Max, DGX Spark): about 72% of total memory, since the system keeps the rest by default. CPU only: system RAM minus 6 GB, x 0.9.</p>
+<h2 class="sec">Which quantization we pick</h2>
+<p>The highest quality that fits, from Q8_0 down to Q4_K_M. If Q4_K_M does not fit on the GPU, mixture-of-experts models are offloaded partly to system RAM (they cope well), while dense models drop to Q3_K_M, then offload, and IQ2_M only as a last resort. Static pages assume ${DEF.ram} GB of DDR5 system RAM and 8K context; the checker on the home page lets you change both.</p>
+<h2 class="sec">Speed</h2>
+<p>Generating each token reads every active weight once, so speed is limited by memory bandwidth: about 0.6 x bandwidth / active weight size. Mixture-of-experts models only read their active parameters, which is why they run much faster than dense models of the same size. With offload, the GPU and system RAM parts are timed separately and added. Real numbers from llama.cpp-style runtimes usually land within about 20%.</p>
+<h2 class="sec">Where the data comes from</h2>
+<p>Parameter counts, context lengths and licenses come from each model's official model card; VRAM and memory bandwidth from the maker's spec sheet. The model, GPU and tools lists are checked for new releases every day, and anything we cannot verify from an official source is left out. Current build: ${RL.VERSION}, data ${RL.DATA_DATE}. ${BRAND} is independent and not affiliated with any GPU, model or app maker.</p>
+<h2 class="sec">Browse</h2><p class="links"><a href="gpu/index.html">All GPUs</a><a href="model/index.html">All models</a><a href="best/index.html">Best models by memory size</a><a href="tools/index.html">Local AI tools</a><a href="llms.txt">llms.txt</a></p>
+${footer}</div>`;
+  return fullDoc(head({ title: `How RunsLocal estimates AI model memory and speed | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["How does RunsLocal calculate how much memory an AI model needs?", answer], ["How accurate are RunsLocal's speed estimates?", "Speeds are estimated as 0.6 x memory bandwidth / active weight size. Real numbers from llama.cpp-style runtimes usually land within about 20%."]]) }), body);
 }
 function homeBody() {
   const tool = fs.readFileSync("src/home.body.html", "utf8");
@@ -714,7 +745,7 @@ function homeHead() {
 // ---------- llms.txt, sitemap, robots ----------
 function llmsTxt() {
   const lines = [`# ${BRAND}`, "", `> ${BRAND} answers "Can my PC run this AI model?" It estimates which open-weight LLMs fit on a given GPU or Mac, the best quantization, memory needed, and generation speed. Data updated ${RL.DATA_DATE}.`, "",
-    "## Method", "- Memory needed = parameters x bits-per-weight / 8 + KV cache + 0.5 GB overhead.", "- Speed (tokens/sec) ~= 0.6 x memory bandwidth / active weight size. Mixture-of-experts models only read active parameters.", "- Unified memory (Mac, Ryzen AI Max, DGX Spark): ~72% of RAM usable. Discrete GPUs: VRAM minus 0.6 GB.", `- Static pages assume ${DEF.ram} GB DDR5 RAM and 8K context.`, "",
+    "## Method", `- Full method with a worked example: ${SITE}/about`, "- Memory needed = parameters x bits-per-weight / 8 + KV cache + 0.5 GB overhead.", "- Speed (tokens/sec) ~= 0.6 x memory bandwidth / active weight size. Mixture-of-experts models only read active parameters.", "- Unified memory (Mac, Ryzen AI Max, DGX Spark): ~72% of RAM usable. Discrete GPUs: VRAM minus 0.6 GB.", `- Static pages assume ${DEF.ram} GB DDR5 RAM and 8K context.`, "",
     `## Quick answers by GPU ([all GPUs](${SITE}/gpu/); largest models that run fully on the GPU at Q4_K_M or better)`];
   gpus.forEach(h => {
     const full = RL.rank(h, DEF.ram, DEF.ramBw, DEF.ctx).filter(x => x.r.tier === "gpu").sort((a, b) => b.m[1] - a.m[1]).slice(0, 3);
@@ -764,6 +795,7 @@ OPAGES.forEach(o => { const f = osFile(o); write("dist", f, osPage(o)); pages.pu
 write("dist", codingFile, codingPage()); pages.push(codingFile);
 write("dist", osrcFile, openSourcePage()); pages.push(osrcFile);
 write("dist", beginFile, beginnersPage()); pages.push(beginFile);
+write("dist", aboutFile, aboutPage()); pages.push(aboutFile);
 COMPARE.forEach(c => { const f = cmpFile(c); write("dist", f, comparePage(c)); pages.push(f); });
 const today = new Date().toISOString().slice(0, 10);
 write("dist", "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc><lastmod>${today}</lastmod></url>\n${pages.map(f => `<url><loc>${SITE}/${clean(f)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);

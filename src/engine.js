@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v7.9 · data Dec 13, 2026
+// v8.0 · data Dec 14, 2026
 (function (root) {
-  const VERSION = "v7.9";
-  const DATA_DATE = "Dec 13, 2026";
+  const VERSION = "v8.0";
+  const DATA_DATE = "Dec 14, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
