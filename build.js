@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v8.1
+// RunsLocal static site builder — v8.2
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -174,7 +174,7 @@ ${footer}</div>`;
 
 // ---------- Best model for N GB unified memory (v2.6) ----------
 // Macs, DGX Spark and Ryzen AI Max share one memory pool; ~72% of it is usable for a model.
-const UTIERS = [[16, "M5 16GB"], [24, "M4 Pro 24GB"], [32, "M5 32GB"], [36, "M5 Max 36GB"], [48, "M4 Pro 48GB"], [64, "M4 Max 64GB"], [96, "M3 Ultra 96GB"], [128, "M4 Max 128GB"], [256, "M3 Ultra 256GB"], [512, "M3 Ultra 512GB"]]; // v4.8: 512 GB unified (M3 Ultra); v4.7: 256 GB unified (M3 Ultra) for big MoE models; v3.9: 96 GB unified (M3 Ultra)
+const UTIERS = [[8, "M3 8GB"], [16, "M5 16GB"], [24, "M4 Pro 24GB"], [32, "M5 32GB"], [36, "M5 Max 36GB"], [48, "M4 Pro 48GB"], [64, "M4 Max 64GB"], [96, "M3 Ultra 96GB"], [128, "M4 Max 128GB"], [256, "M3 Ultra 256GB"], [512, "M3 Ultra 512GB"]]; // v8.2: 8 GB unified (base M1/M2/M3 Macs); v4.8: 512 GB unified (M3 Ultra); v4.7: 256 GB unified (M3 Ultra) for big MoE models; v3.9: 96 GB unified (M3 Ultra)
 const uBestFile = gb => `best/${gb}gb-unified-memory.html`;
 function uBestPage([gb, ref]) {
   const h = RL.flat.find(x => x[0] === ref);
@@ -182,7 +182,7 @@ function uBestPage([gb, ref]) {
   const top = full.filter(general).slice(0, 4);
   const fastBig = full.filter(x => x.m[2] < x.m[1] * 0.5 && x.m[4].includes("MoE")).sort((a, b) => b.m[1] - a.m[1]).slice(0, 2);
   const machines = gpus.filter(x => x[3] === "u" && x[1] === gb);
-  const label = `a ${gb} GB Mac or unified-memory PC`;
+  const label = `${aGb(gb)} Mac or unified-memory PC`;
   let answer = `The best local AI models for ${label} are the largest that fit in about ${Math.round(gb * 0.72)} GB of usable memory at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on an ${ref})`).join(", ")}.`;
   if (fastBig.length) answer += ` Mixture-of-experts models such as ${fastBig.map(x => x.m[0]).join(" and ")} stay fast because only their active parameters are read per token.`;
   answer += ` Estimates assume 8K context.`;
@@ -753,7 +753,7 @@ function llmsTxt() {
   });
   lines.push("", `## Best models by VRAM size ([overview](${SITE}/best/))`);
   TIERS.forEach(([gb]) => lines.push(`- [Best local AI models for ${aGb(gb)} GPU](${SITE}/${clean(bestFile(gb))})`));
-  UTIERS.forEach(([gb]) => lines.push(`- [Best local AI models for a ${gb} GB Mac or unified-memory PC](${SITE}/${clean(uBestFile(gb))})`));
+  UTIERS.forEach(([gb]) => lines.push(`- [Best local AI models for ${aGb(gb)} Mac or unified-memory PC](${SITE}/${clean(uBestFile(gb))})`));
   lines.push(`- [Best local AI models with no GPU (CPU only, 16-64 GB RAM)](${SITE}/${clean(cpuFile)})`);
   lines.push(`- [Best local coding models by VRAM (8-96 GB GPUs, Macs)](${SITE}/${clean(codeModelsFile)})`);
   lines.push(`- [Best local vision (image input) models by VRAM (8-96 GB GPUs, Macs)](${SITE}/${clean(visionFile)})`);

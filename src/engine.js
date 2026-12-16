@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v8.1 · data Dec 15, 2026
+// v8.2 · data Dec 16, 2026
 (function (root) {
-  const VERSION = "v8.1";
-  const DATA_DATE = "Dec 15, 2026";
+  const VERSION = "v8.2";
+  const DATA_DATE = "Dec 16, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -26,7 +26,8 @@
       ["M5 Pro 64GB", 64, 307, "u"], ["M5 Pro 24GB", 24, 307, "u"],
       ["M4 Max 128GB", 128, 546, "u"], ["M4 Max 64GB", 64, 546, "u"], ["M4 Max 36GB", 36, 410, "u"],
       ["M4 Pro 48GB", 48, 273, "u"], ["M4 Pro 24GB", 24, 273, "u"],
-      ["M5 32GB", 32, 153, "u"], ["M5 16GB", 16, 153, "u"], ["M4 32GB", 32, 120, "u"], ["M4 16GB", 16, 120, "u"]]],
+      ["M5 32GB", 32, 153, "u"], ["M5 16GB", 16, 153, "u"], ["M4 32GB", 32, 120, "u"], ["M4 16GB", 16, 120, "u"],
+      ["M3 8GB", 8, 100, "u"]]], // v8.2: M3 8GB (base MacBook Air M3; 100 GB/s per Apple tech specs)
     ["No GPU", [["CPU only", 0, 0, "c"]]]
   ];
 
@@ -62,7 +63,7 @@
     ["Llama 3.3 70B", 70.6, 70.6, 2.6, "general", "Classic 70B"],
     ["Llama 4 Scout", 109, 17, 1.5, "MoE · vision", "17B active"],
     ["GLM-5.3-Flash", 320, 18, 1.5, "MoE · coding", "Strongest MIT-licensed mid model"],
-    ["DeepSeek V4.1-Flash", 552, 16, 0.6, "MoE · coding", "Frontier open weights, 1M context"],
+    ["DeepSeek V4.1-Flash", 552, 16, 0.6, "MoE · coding", "Frontier open weights, 1M context; updated -1214 weights (agentic/computer-use refresh) released Dec 14, 2026, same API"],
     ["Muse Spark Open 816B-A42B", 816, 42, 2.1, "MoE · vision", "Meta, Oct 2026; 42B active, 1M context"],
     ["Mellum2.1 12B-A2.5B Thinking", 12, 2.5, 0.1, "MoE · coding", "JetBrains coding agent model, Apache 2.0"],
     ["LFM2.5 24B-A2B", 24, 2.45, 0.2, "MoE · agentic", "Liquid AI hybrid conv/attention, Oct 2026; 131K context"],
