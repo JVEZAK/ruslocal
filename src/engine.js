@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v8.2 · data Dec 16, 2026
+// v8.3 · data Dec 17, 2026
 (function (root) {
-  const VERSION = "v8.2";
-  const DATA_DATE = "Dec 16, 2026";
+  const VERSION = "v8.3";
+  const DATA_DATE = "Dec 17, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -17,7 +17,7 @@
       ["RTX 2080 Ti", 11, 616, "d"], ["RTX 2060", 6, 336, "d"], ["RTX 3050 6GB", 6, 168, "d"], ["RTX PRO 6000 Blackwell", 96, 1792, "d"], ["RTX PRO 5000 Blackwell 72GB", 72, 1344, "d"], ["RTX PRO 5500 Blackwell", 84, 1398, "d"], ["RTX 6000 Ada", 48, 960, "d"], ["RTX A6000", 48, 768, "d"], ["DGX Spark 128GB", 128, 273, "u"], ["DGX Spark 64GB", 64, 273, "u"], ["RTX Spark 128GB", 128, 301, "u"]]],
     ["AMD", [
       ["Radeon AI PRO R9700 32GB", 32, 640, "d"], ["RX 9070 XT", 16, 640, "d"], ["RX 9070", 16, 640, "d"], ["RX 9070 GRE", 12, 432, "d"], ["RX 9060 XT 16GB", 16, 320, "d"], ["RX 7900 XTX", 24, 960, "d"],
-      ["RX 7900 XT", 20, 800, "d"], ["RX 7800 XT", 16, 624, "d"], ["RX 7700 16GB", 16, 624, "d"], ["RX 7700 XT", 12, 432, "d"], ["RX 7600", 8, 288, "d"], ["RX 6800 XT", 16, 512, "d"],
+      ["RX 7900 XT", 20, 800, "d"], ["RX 7800 XT", 16, 624, "d"], ["RX 7700 16GB", 16, 624, "d"], ["RX 7700 XT", 12, 432, "d"], ["RX 7600", 8, 288, "d"], ["RX 6800 XT", 16, 512, "d"], ["RX 6700 XT", 12, 384, "d"], ["RX 6600", 8, 224, "d"], // v8.3: RX 6700 XT (12 GB GDDR6, 384 GB/s) and RX 6600 (8 GB GDDR6, 224 GB/s) per AMD product pages
       ["Ryzen AI Max+ 395 128GB", 128, 256, "u"], ["Ryzen AI Max+ 395 64GB", 64, 256, "u"]]],
     ["Intel", [["Arc Pro B70 32GB", 32, 608, "d"], ["Arc Pro B65 Super 32GB", 32, 608, "d"], ["Arc B580", 12, 456, "d"], ["Arc A770 16GB", 16, 560, "d"]]],
     ["Apple (unified memory)", [
