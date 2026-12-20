@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v8.5 · data Dec 19, 2026
+// v8.6 · data Dec 20, 2026
 (function (root) {
-  const VERSION = "v8.5";
-  const DATA_DATE = "Dec 19, 2026";
+  const VERSION = "v8.6";
+  const DATA_DATE = "Dec 20, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -98,6 +98,8 @@
     ["Inkling 2 Mini 26B-A3B", 26.4, 5.4, 0.5, "MoE · vision", "Thinking Machines Lab, open weights on Hugging Face Nov 20, 2026; 26.4B total, 3.4B unique active (5.4B with looped middle layers), image input, Apache 2.0; native NVFP4 build is ~20 GB; runs in Ollama, mainline llama.cpp support still pending"],
     ["Kolibri-1.1 75B-A3.4B", 75.1, 3.44, 0.3, "MoE · reasoning", "Aleph Alpha, released Nov 23, 2026 on Hugging Face; 75.1B total, 3.44B active, German and English, text only, Apache 2.0, 262K context; official GGUF for llama.cpp, vLLM via Aleph Alpha plugin"],
     ["Raon-1 mini 29B-A4B", 28.8, 4.3, 0.2, "MoE · Korean", "KRAFTON, open weights on Hugging Face Nov 2026; 28.8B total, 4.3B active, hybrid linear attention + MLA, Korean and English, text only, Apache 2.0, 262K context; official GGUF needs KRAFTON's llama.cpp fork for now, MLX build available"],
+    ["Muse Glimmer 1.5 30B", 29.6, 29.6, 0.5, "general · vision · agentic", "Meta, Dec 18, 2026; same dense architecture as Muse Glimmer 30B (29.6B incl. vision encoder), Apache 2.0, text + image + video input, 1M+ context, better agentic tool use; official INT4 Q4_K GGUF is 15.7 GB"], // v8.6
+    ["Mistral 5 Nano 95B-A7B", 95.2, 6.7, 0.5, "MoE · vision · preview", "Mistral AI with NVIDIA, Dec 17, 2026 public preview; open weights on Hugging Face (NemoChonk-Nano-95B-A7B-Preview), 95.2B total, 6.7B active incl. 1.6B vision encoder, 1M context, Mistral Ecosystem Open Weight License"], // v8.6
   ];
 
   const QUANTS = [["Q8_0", 8.5], ["Q6_K", 6.56], ["Q5_K_M", 5.69], ["Q4_K_M", 4.85], ["Q3_K_M", 3.91], ["IQ2_M", 2.7]];

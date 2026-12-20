@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v8.5
+// RunsLocal static site builder — v8.6
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -102,6 +102,12 @@ function modelPage(m) {
   else answer += ` It is too large for any single consumer card or Mac in our list at Q4; it needs a multi-GPU server.`;
   if (moe && off.length) answer += ` Because only ${m[2]}B parameters are active, it still runs usably with offload to system RAM on cards like the ${off[0].h[0]}.`;
   // v2.3: internal links to the 4 models closest in total size
+  // v8.6: link a model to its newer / previous version in the same family (internal links + freshness for searchers)
+  const NEWER = { "Muse Glimmer 30B": "Muse Glimmer 1.5 30B", "Kolibri-1 78B-A3.5B": "Kolibri-1.1 75B-A3.4B" };
+  const byName = n => RL.MODELS.find(x => x[0] === n);
+  const newer = byName(NEWER[m[0]]), older = byName(Object.keys(NEWER).find(k => NEWER[k] === m[0]));
+  const versionLine = newer ? `<p class="meta">A newer version is out: <a href="../${modelFile(newer)}">${esc(newer[0])}</a>.</p>`
+    : older ? `<p class="meta">Previous version: <a href="../${modelFile(older)}">${esc(older[0])}</a>.</p>` : "";
   const similar = RL.MODELS.filter(x => x !== m).sort((a, b) => Math.abs(Math.log(a[1] / m[1])) - Math.abs(Math.log(b[1] / m[1]))).slice(0, 4);
   // v4.0: second quotable Q&A per model page — "Can I run X on a Mac?" (visible + JSON-LD)
   const macs = res.filter(x => x.h[3] === "u" && x.r.tier === "gpu" && /^M\d/.test(x.h[0])).sort((a, b) => a.h[1] - b.h[1] || b.r.tps - a.r.tps);
@@ -118,7 +124,7 @@ function modelPage(m) {
 <p class="crumb"><a href="index.html">All models</a> / ${esc(m[0])}</p>
 <h1>What GPU do I need to run ${esc(m[0])}?</h1>
 <p class="answer">${esc(answer)}</p>
-<a class="cta" href="../index.html">Check your own hardware</a>
+${versionLine}<a class="cta" href="../index.html">Check your own hardware</a>
 <h2 class="sec">Memory by quantization (8K context)</h2>
 <div class="tablewrap"><table class="ref"><thead><tr><th>Quant</th><th>Bits per weight</th><th>Memory needed</th></tr></thead><tbody>
 ${quantRows.map(([q, n], i) => `<tr><td class="num">${q}</td><td class="num">${RL.QUANTS[i][1]}</td><td class="num">${n.toFixed(1)} GB</td></tr>`).join("\n")}
