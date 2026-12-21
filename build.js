@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v8.6
+// RunsLocal static site builder — v8.7
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -473,6 +473,7 @@ const COMPARE = [
   ["Ollama", "LocalAI", "Both run models on your own machine behind a local API that apps can call. Pick Ollama if you mainly want to chat with text and vision models: it installs like a normal app on Windows, macOS and Linux, downloads a model with one command, and most chat apps and coding agents connect to it directly. Pick LocalAI if you want a drop-in replacement for the OpenAI API that also covers image generation, speech-to-text and text-to-speech; it usually runs as a server in Docker and takes more setup. Either way, which models fit is set by your GPU memory."], // v7.6
   ["KoboldCpp", "Ollama", "Both run quantized GGUF models on Windows, macOS and Linux with NVIDIA, AMD, Apple Silicon or CPU, so speed on the same GPU is similar. Pick KoboldCpp for story writing and role-play: built on llama.cpp, it is a single download with no installer, and it opens its own browser interface with creative-writing features. Pick Ollama for everyday chat and as a background engine: one command downloads and runs a model, and most chat apps and coding agents connect to its local API. Either way, which models fit is set by your GPU memory."], // v7.7
   ["Text Generation WebUI", "KoboldCpp", "Both are free, open-source local AI apps for Windows, macOS and Linux that run on NVIDIA, AMD, Apple Silicon or CPU and open a chat interface in your browser. Pick KoboldCpp if you want the simplest start: it is a single download built on llama.cpp that runs GGUF models, and it is popular for story writing and role-play. Pick Text Generation WebUI (oobabooga) if you want to try many model formats and engines from one interface, with lots of sampling and loading options to tune. On the same GPU and GGUF file, speed is similar."], // v7.8
+  ["Pi", "OpenCode", "Both are terminal coding agents for Windows, macOS and Linux that can work on a local model through Ollama, LM Studio or llama.cpp instead of a paid cloud API. Pick Pi if you want a small, minimal agent that you extend yourself: it leaves out features like sub-agents and plan mode on purpose, and connects directly to a llama.cpp router server. Pick OpenCode if you want a fuller agent that is ready to use without building your own setup. Pi has no built-in permission system, so run it in a container if you want isolation. Either way the agent does no GPU work itself; it needs a capable, tool-using local model with a long context window."], // v8.7
   ["Cline", "OpenCode", "Both are coding agents for Windows, macOS and Linux that plan multi-step tasks, edit files and run commands, and both can work on a local model through Ollama or LM Studio instead of a paid cloud API. Pick Cline if you work in VS Code and want to review and approve each step from inside the editor. Pick OpenCode if you prefer the terminal or use a different editor: it runs as a command-line agent next to any editor. Either way the agent does no GPU work itself; it needs a capable, tool-using local model, ideally 24B+, with a long context window."], // v7.9
 ];
 const cmpFile = ([a, b]) => `tools/${RL.slug(a)}-vs-${RL.slug(b)}.html`;
@@ -618,7 +619,10 @@ function codingPage() {
     const fit = RL.rank(h, DEF.ram, DEF.ramBw, DEF.ctx).filter(x => x.r.tier === "gpu" && /coding/.test(x.m[4])).sort((a, b) => b.m[1] - a.m[1])[0];
     return { h, fit };
   }).filter(p => p.fit);
-  let answer = `${list.length} free, open-source coding agents can use a model running on your own GPU instead of a paid API: ${listJoin(list.map(t => t.name))}. They connect to a local engine such as Ollama, LM Studio or llama.cpp, and run on Windows, macOS and Linux.`;
+  // v8.7: count only open-source agents that connect to an engine; self-contained ones (own model, narrower OS support) get their own sentence
+  const conn = list.filter(t => t.via && t.open), own = list.filter(t => !conn.includes(t));
+  let answer = `${conn.length} free, open-source coding agents can use a model running on your own GPU instead of a paid API: ${listJoin(conn.map(t => t.name))}. They connect to a local engine such as Ollama, LM Studio or llama.cpp, and run on Windows, macOS and Linux.`;
+  if (own.length) answer += ` ${listJoin(own.map(t => `${t.name} (${t.open ? "open source" : "free, closed source"}; ${listJoin([...t.os].map(c => OSN[c]))})`))} set up their own local model instead.`;
   if (pairs.length) answer += ` The model matters more than the agent: ${pairs.map(p => `on ${aGb(p.h[1])} GPU (${p.h[0]}) the largest coding model that fits is ${p.fit.m[0]}`).join("; ")}.`;
   const body = `<div class="wrap">${topbar("../")}
 <p class="crumb"><a href="index.html">Local AI tools</a> / For coding</p>

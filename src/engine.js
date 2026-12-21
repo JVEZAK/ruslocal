@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v8.6 · data Dec 20, 2026
+// v8.7 · data Dec 21, 2026
 (function (root) {
-  const VERSION = "v8.6";
-  const DATA_DATE = "Dec 20, 2026";
+  const VERSION = "v8.7";
+  const DATA_DATE = "Dec 21, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -100,6 +100,9 @@
     ["Raon-1 mini 29B-A4B", 28.8, 4.3, 0.2, "MoE · Korean", "KRAFTON, open weights on Hugging Face Nov 2026; 28.8B total, 4.3B active, hybrid linear attention + MLA, Korean and English, text only, Apache 2.0, 262K context; official GGUF needs KRAFTON's llama.cpp fork for now, MLX build available"],
     ["Muse Glimmer 1.5 30B", 29.6, 29.6, 0.5, "general · vision · agentic", "Meta, Dec 18, 2026; same dense architecture as Muse Glimmer 30B (29.6B incl. vision encoder), Apache 2.0, text + image + video input, 1M+ context, better agentic tool use; official INT4 Q4_K GGUF is 15.7 GB"], // v8.6
     ["Mistral 5 Nano 95B-A7B", 95.2, 6.7, 0.5, "MoE · vision · preview", "Mistral AI with NVIDIA, Dec 17, 2026 public preview; open weights on Hugging Face (NemoChonk-Nano-95B-A7B-Preview), 95.2B total, 6.7B active incl. 1.6B vision encoder, 1M context, Mistral Ecosystem Open Weight License"], // v8.6
+    ["Mistral 5 Flash 422B-A24B", 422.1, 24.1, 0.8, "MoE · vision · preview", "Mistral AI with NVIDIA, Dec 17, 2026 public preview; open weights on Hugging Face (NemoChonk-Flash-422B-A24B-Preview), 422.1B total, 24.1B active, text + image input, 1M context, linear-attention hybrid, Mistral Ecosystem Open Weight License; Mistral recommends its own vLLM fork, and the maker states no llama.cpp support yet; Q4-size weights need a 512 GB Mac or a multi-GPU server"], // v8.7
+    ["INTELLECT-4 284B-A13B", 284, 13, 0.6, "MoE · agentic", "Prime Intellect, Dec 18, 2026; post-trained from DeepSeek-V4-Flash-Base for long-running agent work, 284B total, 13B active, text only, 1M context, MIT license; calls tools by writing Python; the maker documents vLLM only (nightly build for now), no official GGUF"], // v8.7
+    ["Nemotron Cascade 3 30B-A3B", 31.6, 3, 0.3, "MoE · coding · agentic", "NVIDIA, Dec 18, 2026 (Nemotron-Labs-Cascade-3-30B-A3B); agentic coding model with tool calling, 31.6B total, ~3B active, hybrid Mamba (only 6 of 52 layers use attention), up to 1M context, OpenMDW 1.1 license; community GGUFs run in llama.cpp"], // v8.7
   ];
 
   const QUANTS = [["Q8_0", 8.5], ["Q6_K", 6.56], ["Q5_K_M", 5.69], ["Q4_K_M", 4.85], ["Q3_K_M", 3.91], ["IQ2_M", 2.7]];

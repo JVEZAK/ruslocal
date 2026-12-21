@@ -1,4 +1,4 @@
-// RunsLocal tools directory data — v8.6 · data Dec 20, 2026
+// RunsLocal tools directory data — v8.7 · data Dec 21, 2026
 // Apps for running AI models on your own hardware. Keep facts conservative and verifiable;
 // the CEO agent updates this list. gpu: N=NVIDIA, A=AMD, I=Intel Arc, M=Apple Silicon, C=CPU only.
 // os: W=Windows, M=macOS, L=Linux. via: "backend" means it uses another engine (e.g. Ollama) for the GPU work.
@@ -67,6 +67,9 @@ module.exports = {
     { name: "OpenCode", cat: "coding", url: "https://opencode.ai", open: true, os: "WML", via: "backend", level: "Intermediate",
       best: "A terminal coding agent that can run on local models",
       note: "Open-source coding agent that connects to local servers like Ollama." },
+    { name: "Pi", cat: "coding", url: "https://pi.dev", open: true, os: "WML", via: "backend", level: "Intermediate",
+      best: "A minimal, extensible terminal coding agent you can shape to your own workflow",
+      note: "MIT-licensed. Connects directly to a llama.cpp router server (/login llama.cpp), and to Ollama, LM Studio, vLLM or SGLang through a models.json file. It has no built-in permission system: it runs with your user's full access, so its docs recommend a container for isolation." }, // v8.7
     { name: "Codex CLI", cat: "coding", url: "https://developers.openai.com/codex/cli", open: true, os: "WML", via: "backend", level: "Intermediate",
       best: "OpenAI's terminal coding agent, pointed at a local model instead of the cloud",
       note: "Apache 2.0 coding agent from OpenAI. Run codex --oss (or ollama launch codex) to use a local Ollama model; needs a tool-capable model with 64K+ context." },
