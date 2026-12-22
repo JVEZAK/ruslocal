@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v8.7
+// RunsLocal static site builder — v8.8
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -157,7 +157,7 @@ function bestPage([gb, ref]) {
   const off = rows.filter(x => x.r.tier === "off" && x.m[2] < x.m[1] * 0.5 && x.r.tps >= 10).sort((a, b) => b.m[1] - a.m[1]);
   const top = full.filter(general).slice(0, 4);
   const cards = gpus.filter(x => x[3] === "d" && x[1] === gb);
-  let answer = `The best local AI models for ${aGb(gb)} GPU are the largest that fit fully in VRAM at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on an ${ref})`).join(", ")}.`;
+  let answer = `The best local AI models for ${aGb(gb)} GPU are the largest that fit fully in VRAM at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on ${anA(ref)} ${ref})`).join(", ")}.`;
   if (off.length) answer += ` Mixture-of-experts models like ${off.slice(0, 2).map(x => `${x.m[0]} (~${RL.fmtTps(x.r.tps)} tok/s)`).join(" and ")} also run usably with offload to ${DEF.ram} GB of system RAM.`;
   answer += ` Estimates assume 8K context.`;
   const url = `${SITE}/${clean(bestFile(gb))}`;
@@ -180,7 +180,9 @@ ${footer}</div>`;
 
 // ---------- Best model for N GB unified memory (v2.6) ----------
 // Macs, DGX Spark and Ryzen AI Max share one memory pool; ~72% of it is usable for a model.
-const UTIERS = [[8, "M3 8GB"], [16, "M5 16GB"], [24, "M4 Pro 24GB"], [32, "M5 32GB"], [36, "M5 Max 36GB"], [48, "M4 Pro 48GB"], [64, "M4 Max 64GB"], [96, "M3 Ultra 96GB"], [128, "M4 Max 128GB"], [256, "M3 Ultra 256GB"], [512, "M3 Ultra 512GB"]]; // v8.2: 8 GB unified (base M1/M2/M3 Macs); v4.8: 512 GB unified (M3 Ultra); v4.7: 256 GB unified (M3 Ultra) for big MoE models; v3.9: 96 GB unified (M3 Ultra)
+const UTIERS = [[8, "M3 8GB"], [16, "M5 16GB"], [24, "M4 Pro 24GB"], [32, "M5 32GB"], [36, "M5 Max 36GB"], [48, "M4 Pro 48GB"], [64, "M4 Max 64GB"], [96, "M3 Ultra 96GB"], [128, "M4 Max 128GB"], [192, "Ryzen AI Max+ PRO 495 192GB"], [256, "M3 Ultra 256GB"], [512, "M3 Ultra 512GB"]]; // v8.8: 192 GB unified (Ryzen AI Max+ PRO 495); v8.2: 8 GB unified (base M1/M2/M3 Macs); v4.8: 512 GB unified (M3 Ultra); v4.7: 256 GB unified (M3 Ultra) for big MoE models; v3.9: 96 GB unified (M3 Ultra)
+// v8.8: "a Ryzen ..." vs "an M4 ...", "an RTX ..."
+const anA = s => /^(?:[AEIOU]|M\d|RTX|RX)/i.test(s) ? "an" : "a";
 const uBestFile = gb => `best/${gb}gb-unified-memory.html`;
 function uBestPage([gb, ref]) {
   const h = RL.flat.find(x => x[0] === ref);
@@ -188,8 +190,8 @@ function uBestPage([gb, ref]) {
   const top = full.filter(general).slice(0, 4);
   const fastBig = full.filter(x => x.m[2] < x.m[1] * 0.5 && x.m[4].includes("MoE")).sort((a, b) => b.m[1] - a.m[1]).slice(0, 2);
   const machines = gpus.filter(x => x[3] === "u" && x[1] === gb);
-  const label = `${aGb(gb)} Mac or unified-memory PC`;
-  let answer = `The best local AI models for ${label} are the largest that fit in about ${Math.round(gb * 0.72)} GB of usable memory at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on an ${ref})`).join(", ")}.`;
+  const label = machines.some(x => /^M\d/.test(x[0])) ? `${aGb(gb)} Mac or unified-memory PC` : `${aGb(gb)} unified-memory PC`; // v8.8: no 192 GB Mac exists
+  let answer = `The best local AI models for ${label} are the largest that fit in about ${Math.round(gb * 0.72)} GB of usable memory at Q4_K_M or better: ${top.map(x => `${x.m[0]} (${x.r.q}, ${prosTps(x.r.tps)} tokens/sec on ${anA(ref)} ${ref})`).join(", ")}.`;
   if (fastBig.length) answer += ` Mixture-of-experts models such as ${fastBig.map(x => x.m[0]).join(" and ")} stay fast because only their active parameters are read per token.`;
   answer += ` Estimates assume 8K context.`;
   const url = `${SITE}/${clean(uBestFile(gb))}`;
@@ -307,7 +309,7 @@ ${per.map(p => `<tr><td><a href="${p.kind === "u" ? p.gb + "gb-unified-memory.ht
 <h2 class="sec">Coding agents that use local models</h2><p class="links">${TOOLS.filter(t => t.cat === "coding").map(t => `<a href="../${toolFile(t)}">${esc(t.name)}</a>`).join("")}<a href="../${codingFile}">Compare coding agents</a></p>
 <p class="meta">Agentic coding needs long context; at 32K+ context the KV cache grows, so pick one size smaller or check your card in the tool. Speeds assume ${DEF.ram} GB system RAM.</p>
 ${footer}</div>`;
-  return fullDoc(head({ title: `Best local coding models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local coding model for my GPU?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best coding model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on an ${p.ref}).`]))) }), body);
+  return fullDoc(head({ title: `Best local coding models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local coding model for my GPU?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best coding model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on ${anA(p.ref)} ${p.ref}).`]))) }), body);
 }
 
 // ---------- Best local vision (image input) models by VRAM (v5.3) ----------
@@ -341,7 +343,7 @@ ${per.map(p => `<tr><td><a href="${p.kind === "u" ? p.gb + "gb-unified-memory.ht
 <h2 class="sec">More guides</h2><p class="links"><a href="coding.html">Best coding models</a><a href="no-gpu.html">No GPU (CPU only)</a><a href="index.html">Best models by VRAM</a><a href="../tools/for-beginners.html">Easiest apps for beginners</a></p>
 <p class="meta">Speeds are for text generation and assume ${DEF.ram} GB system RAM. Your app must support the model's vision encoder (projector); check the model's page on Hugging Face for a GGUF or MLX build with image support.</p>
 ${footer}</div>`;
-  return fullDoc(head({ title: `Best local vision models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local vision model for my GPU?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best vision model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on an ${p.ref}).`]))) }), body);
+  return fullDoc(head({ title: `Best local vision models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local vision model for my GPU?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best vision model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on ${anA(p.ref)} ${p.ref}).`]))) }), body);
 }
 
 // ---------- Best local models for agents / tool calling (v8.5) ----------
@@ -375,7 +377,7 @@ ${per.map(p => `<tr><td><a href="${p.kind === "u" ? p.gb + "gb-unified-memory.ht
 <h2 class="sec">More guides</h2><p class="links"><a href="coding.html">Best coding models</a><a href="vision.html">Best vision models</a><a href="index.html">Best models by VRAM</a><a href="../${codingFile}">Coding agents for local models</a></p>
 <p class="meta">"Agent-tuned" means the maker trained or positioned the model for tool use and multi-step tasks. Speeds are for text generation and assume ${DEF.ram} GB system RAM. Your app or engine must support the model's tool-call format.</p>
 ${footer}</div>`;
-  return fullDoc(head({ title: `Best local models for AI agents and tool calling by VRAM (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local model for AI agents and tool calling?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best agent model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on an ${p.ref}).`]))) }), body);
+  return fullDoc(head({ title: `Best local models for AI agents and tool calling by VRAM (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local model for AI agents and tool calling?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best agent model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on ${anA(p.ref)} ${p.ref}).`]))) }), body);
 }
 
 // ---------- Local AI tools directory ----------

@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v8.7 · data Dec 21, 2026
+// v8.8 · data Dec 22, 2026
 (function (root) {
-  const VERSION = "v8.7";
-  const DATA_DATE = "Dec 21, 2026";
+  const VERSION = "v8.8";
+  const DATA_DATE = "Dec 22, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -18,7 +18,7 @@
     ["AMD", [
       ["Radeon AI PRO R9700 32GB", 32, 640, "d"], ["RX 9070 XT", 16, 640, "d"], ["RX 9070", 16, 640, "d"], ["RX 9070 GRE", 12, 432, "d"], ["RX 9060 XT 16GB", 16, 320, "d"], ["RX 7900 XTX", 24, 960, "d"],
       ["RX 7900 XT", 20, 800, "d"], ["RX 7800 XT", 16, 624, "d"], ["RX 7700 16GB", 16, 624, "d"], ["RX 7700 XT", 12, 432, "d"], ["RX 7600", 8, 288, "d"], ["RX 6800 XT", 16, 512, "d"], ["RX 6700 XT", 12, 384, "d"], ["RX 6600", 8, 224, "d"], // v8.3: RX 6700 XT (12 GB GDDR6, 384 GB/s) and RX 6600 (8 GB GDDR6, 224 GB/s) per AMD product pages
-      ["Ryzen AI Max+ 395 128GB", 128, 256, "u"], ["Ryzen AI Max+ 395 64GB", 64, 256, "u"]]],
+      ["Ryzen AI Max+ PRO 495 192GB", 192, 273, "u"], ["Ryzen AI Max+ 395 128GB", 128, 256, "u"], ["Ryzen AI Max+ 395 64GB", 64, 256, "u"]]], // v8.8: Ryzen AI Max+ PRO 495 (192 GB 256-bit LPDDR5x-8533, 273 GB/s, up to 160 GB as graphics memory, per AMD product pages)
     ["Intel", [["Arc Pro B70 32GB", 32, 608, "d"], ["Arc Pro B65 Super 32GB", 32, 608, "d"], ["Arc B580", 12, 456, "d"], ["Arc A770 16GB", 16, 560, "d"]]],
     ["Apple (unified memory)", [
       ["M3 Ultra 512GB", 512, 819, "u"], ["M3 Ultra 256GB", 256, 819, "u"], ["M3 Ultra 96GB", 96, 819, "u"],
