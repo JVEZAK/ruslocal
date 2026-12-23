@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v8.8
+// RunsLocal static site builder — v8.9
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -20,7 +20,20 @@ const modelFile = m => `model/${RL.slug(m[0])}.html`;
 const clean = f => f.replace(/\.html$/, "");
 const memLabel = h => h[3] === "u" ? `${h[1]} GB unified memory` : `${h[1]} GB of VRAM`;
 
+// v8.9: search snippets show ~160-200 characters, so keep whole sentences up to 200 and,
+// if the first sentence alone is longer, cut at a word boundary with an ellipsis (never mid-word).
+function metaDesc(text, max = 200) {
+  const t = String(text).replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const sents = t.split(/(?<=[.!?])\s+(?=[A-Z(])/); // sentence ends only before a capital, so "4.5B" stays whole
+  let out = "";
+  for (const x of sents) { const next = out ? out + " " + x : x; if (next.length > max) break; out = next; }
+  if (out.length >= 70) return out;
+  const cut = t.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:(-]+$/, "") + "…";
+}
 function head({ title, desc, url, ld }) {
+  desc = metaDesc(desc);
   return `<title>${esc(title)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="/favicon.ico" sizes="any">
