@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v9.1 · data Dec 25, 2026
+// v9.2 · data Dec 26, 2026
 (function (root) {
-  const VERSION = "v9.1";
-  const DATA_DATE = "Dec 25, 2026";
+  const VERSION = "v9.2";
+  const DATA_DATE = "Dec 26, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -76,6 +76,7 @@
     ["Jais 3 MoVA 36B-A4B", 37.44, 5.95, 1.0, "MoE · Arabic", "MBZUAI/IFM, Oct 2026; ~6B active, 512K context"],
     ["MiniMax M3.1 Flash 428B-A23B", 428, 23, 0.8, "MoE · vision", "MiniMax, weights Oct 23, 2026; ~23B active, 1M context, community license"],
     ["Recursive Flint 40B-A2.5B", 39.8, 2.5, 0.3, "MoE · coding", "Recursive, Oct 2026; Apache 2.0 local coding agent model, 262K context"],
+    ["Recursive Flint 1.1 40B-A2.5B", 39.8, 2.5, 0.3, "MoE · coding", "Recursive, Dec 2, 2026; Apache 2.0, same base as Flint 1.0 re-post-trained for coding agents and tool use, 262K context; Ollama Q4_K_M download 24 GB"],
     ["Nanbeige4.3 33B", 33.1, 33.1, 1.7, "coding · agentic", "BOSS Zhipin Nanbeige Lab, Oct 2026; dense, Apache 2.0, 512K context"],
     ["Nemotron 3.5 Bolt E4B", 8, 4.5, 0.3, "small · agentic", "NVIDIA, Oct 23, 2026; post-trained from Gemma 4 E4B, 64K context"],
     ["LFM3 1.7B", 1.73, 1.73, 0.1, "small · agentic", "Liquid AI, Oct 27, 2026; tri-hybrid conv/attention, 256K context, LFM Open License"],
