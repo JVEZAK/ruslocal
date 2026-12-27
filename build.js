@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v9.2
+// RunsLocal static site builder — v9.3
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -343,6 +343,9 @@ function visionPage() {
   const say = p => `${label(p)}: ${p.best.m[0]} (${p.best.r.q}${p.best.r.tier === "gpu" ? "" : ", " + RL.TIER[p.best.r.tier][0].toLowerCase()}, ~${RL.fmtTps(p.best.r.tps)} tok/s)`;
   const d = per.filter(p => p.kind === "d");
   const answer = `The best local vision model (one that can read images, screenshots and documents) is the largest image-input model that fits in your VRAM at Q4_K_M or better and still runs at 10+ tokens/sec. At 8K context: ${d.map(say).join("; ")}. On a Mac: ${per.filter(p => p.kind === "u").map(say).join("; ")}. Images add tokens to the context, so leave a little memory spare.`;
+  // v9.3: video-input models (note says "video"), answers "local LLM with video input"
+  const vids = RL.MODELS.filter(m => isVis(m) && /video/i.test(m[5])).sort((a, b) => a[1] - b[1]);
+  const videoAns = vids.length ? `Local models in this list that accept video as well as images: ${vids.map(m => m[0]).join(", ")}. Smallest first; video frames use far more context than a single image, so plan for long-context memory use. Video support also depends on your app: llama.cpp-based apps often handle images only.` : "";
   const body = `<div class="wrap">${topbar("../")}
 <p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">Best models</a> / Vision</p>
 <h1>Best local vision models (image input) for your GPU or Mac</h1>
@@ -352,11 +355,12 @@ function visionPage() {
 <div class="tablewrap"><table class="ref"><thead><tr><th>Memory</th><th>Best vision model</th><th>Quant · memory</th><th>Est. speed</th><th>Fastest MoE option</th></tr></thead><tbody>
 ${per.map(p => `<tr><td><a href="${p.kind === "u" ? p.gb + "gb-unified-memory.html" : p.gb + "gb-gpu.html"}">${label(p)}</a><br><span class="meta">${esc(p.ref)}</span></td><td><a href="../${modelFile(p.best.m)}">${esc(p.best.m[0])}</a></td><td class="num">${p.best.r.q} · ${p.best.r.need.toFixed(1)} GB</td><td class="num">${RL.fmtTps(p.best.r.tps)} tok/s</td><td>${p.fast && p.fast.m !== p.best.m ? `<a href="../${modelFile(p.fast.m)}">${esc(p.fast.m[0])}</a> ~${RL.fmtTps(p.fast.r.tps)} tok/s` : "—"}</td></tr>`).join("\n")}
 </tbody></table></div>
+<h2 class="sec">Which local models also take video input?</h2><p>${esc(videoAns)}</p>
 <h2 class="sec">All local models with image input</h2><p class="links">${RL.MODELS.filter(isVis).map(m => `<a href="../${modelFile(m)}">${esc(m[0])}</a>`).join("")}</p>
 <h2 class="sec">More guides</h2><p class="links"><a href="coding.html">Best coding models</a><a href="no-gpu.html">No GPU (CPU only)</a><a href="index.html">Best models by VRAM</a><a href="../tools/for-beginners.html">Easiest apps for beginners</a></p>
 <p class="meta">Speeds are for text generation and assume ${DEF.ram} GB system RAM. Your app must support the model's vision encoder (projector); check the model's page on Hugging Face for a GGUF or MLX build with image support.</p>
 ${footer}</div>`;
-  return fullDoc(head({ title: `Best local vision models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local vision model for my GPU?", answer]].concat(d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best vision model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on ${anA(p.ref)} ${p.ref}).`]))) }), body);
+  return fullDoc(head({ title: `Best local vision models by VRAM: 8 GB to 96 GB (${RL.DATA_DATE.replace(/^\w+ \d+, /, "")}) | ${BRAND}`, desc: answer.slice(0, 300), url, ld: faq([["What is the best local vision model for my GPU?", answer]].concat(videoAns ? [["Which local AI models can take video input?", videoAns]] : [], d.filter(p => [8, 12, 16, 24].includes(p.gb)).map(p => [`What is the best vision model for ${aGb(p.gb)} GPU?`, `${p.best.m[0]} at ${p.best.r.q} (about ${p.best.r.need.toFixed(1)} GB, ~${RL.fmtTps(p.best.r.tps)} tokens/sec on ${anA(p.ref)} ${p.ref}).`]))) }), body);
 }
 
 // ---------- Best local models for agents / tool calling (v8.5) ----------

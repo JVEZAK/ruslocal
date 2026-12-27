@@ -1,8 +1,8 @@
 // RunsLocal engine — shared by the live tool (browser) and the static page builder (Node).
-// v9.2 · data Dec 26, 2026
+// v9.3 · data Dec 27, 2026
 (function (root) {
-  const VERSION = "v9.2";
-  const DATA_DATE = "Dec 26, 2026";
+  const VERSION = "v9.3";
+  const DATA_DATE = "Dec 27, 2026";
 
   // Hardware: name, memory GB, bandwidth GB/s, kind (d = discrete GPU, u = unified memory, c = CPU only)
   const HW = [
@@ -104,6 +104,7 @@
     ["Mistral 5 Flash 422B-A24B", 422.1, 24.1, 0.8, "MoE · vision · preview", "Mistral AI with NVIDIA, Dec 17, 2026 public preview; open weights on Hugging Face (NemoChonk-Flash-422B-A24B-Preview), 422.1B total, 24.1B active, text + image input, 1M context, linear-attention hybrid, Mistral Ecosystem Open Weight License; Mistral recommends its own vLLM fork, and the maker states no llama.cpp support yet; Q4-size weights need a 512 GB Mac or a multi-GPU server"], // v8.7
     ["INTELLECT-4 284B-A13B", 284, 13, 0.6, "MoE · agentic", "Prime Intellect, Dec 18, 2026; post-trained from DeepSeek-V4-Flash-Base for long-running agent work, 284B total, 13B active, text only, 1M context, MIT license; calls tools by writing Python; the maker documents vLLM only (nightly build for now), no official GGUF"], // v8.7
     ["Nemotron Cascade 3 30B-A3B", 31.6, 3, 0.3, "MoE · coding · agentic", "NVIDIA, Dec 18, 2026 (Nemotron-Labs-Cascade-3-30B-A3B); agentic coding model with tool calling, 31.6B total, ~3B active, hybrid Mamba (only 6 of 52 layers use attention), up to 1M context, OpenMDW 1.1 license; community GGUFs run in llama.cpp"], // v8.7
+    ["Ling-3.3-flash 560B-A25B", 560, 25, 0.4, "MoE · vision", "inclusionAI (Ant Group), open weights on Hugging Face Dec 2026 (card live by Dec 25-26); 560B total, 25B active (512 routed + 1 shared experts, 8 active), hybrid-linear attention (63 of 72 layers linear), text + image + video input, 1M context, MIT license; the card names no official GGUF; needs a 512 GB Mac or multi-GPU server"], // v9.3
   ];
 
   const QUANTS = [["Q8_0", 8.5], ["Q6_K", 6.56], ["Q5_K_M", 5.69], ["Q4_K_M", 4.85], ["Q3_K_M", 3.91], ["IQ2_M", 2.7]];
