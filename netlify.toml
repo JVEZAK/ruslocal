@@ -28,3 +28,9 @@
   from = "/gpus"
   to = "/gpu/"
   status = 301
+
+# v9.6: traffic-advice must be served as application/trafficadvice+json
+[[headers]]
+  for = "/.well-known/traffic-advice"
+  [headers.values]
+    Content-Type = "application/trafficadvice+json"

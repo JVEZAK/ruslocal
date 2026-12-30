@@ -1,4 +1,4 @@
-// RunsLocal static site builder — v9.5
+// RunsLocal static site builder — v9.6
 // Usage: node build.js            → writes dist/ (deploy to Vercel) and artifact/ (preview)
 // Change SITE when the domain is final; everything (canonicals, sitemap, llms.txt) follows it.
 const fs = require("fs");
@@ -878,6 +878,9 @@ write("dist", aboutFile, aboutPage()); pages.push(aboutFile);
 COMPARE.forEach(c => { const f = cmpFile(c); write("dist", f, comparePage(c)); pages.push(f); });
 const today = new Date().toISOString().slice(0, 10);
 write("dist", "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc><lastmod>${today}</lastmod></url>\n${pages.map(f => `<url><loc>${SITE}/${clean(f)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+// v9.6: Chrome's private prefetch proxy asks for /.well-known/traffic-advice (404 in logs); allow it so clicks from Google results load faster.
+fs.mkdirSync(path.join("dist", ".well-known"), { recursive: true });
+fs.writeFileSync(path.join("dist", ".well-known", "traffic-advice"), JSON.stringify([{ user_agent: "prefetch-proxy", fraction: 1.0 }]) + "\n");
 // Copy files in static/ (e.g. Google Search Console verification) to the site root as-is.
 if (fs.existsSync("static")) for (const f of fs.readdirSync("static")) fs.copyFileSync(path.join("static", f), path.join("dist", f));
 write("dist", "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
